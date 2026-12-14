@@ -280,8 +280,8 @@ FinFlow is an educational and personal software engineering project. It is not a
 
 Information Technology Engineering Student | Java Backend Developer | Microservices & Distributed Systems Enthusiast
 
-- GitHub: https://github.com/YOUR_USERNAME
-- LinkedIn: https://www.linkedin.com/in/YOUR_LINKEDIN/
+- GitHub: https://github.com/aryankarpe14
+- LinkedIn: https://www.linkedin.com/in/aryankarpe/
 
 ---
 
