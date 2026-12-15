@@ -1,0 +1,89 @@
+server:
+  port: ${AUTH_SERVICE_PORT:8081}
+
+spring:
+  application:
+    name: auth-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/auth_db
+    username: ${AUTH_DB_USER:finflow_auth}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: auth-hikari-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+      idle-timeout: 300000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3s
+      connect-timeout: 3s
+  cache:
+    type: redis
+    redis:
+      time-to-live: 300s
+
+finflow:
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:finflow-auth}
+      key-id: ${JWT_KEY_ID:finflow-rsa-1}
+      access-expiration-seconds: ${JWT_ACCESS_EXPIRATION_SECONDS:900}
+      refresh-expiration-seconds: ${JWT_REFRESH_EXPIRATION_SECONDS:604800}
+      public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+      private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+    bruteforce:
+      max-failed-attempts: ${AUTH_MAX_FAILED_ATTEMPTS:5}
+      lock-duration-minutes: ${AUTH_LOCK_DURATION_MINUTES:15}
+    ratelimit:
+      login-max-per-minute: ${AUTH_LOGIN_RATE_LIMIT_PER_MIN:20}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+logging:
+  level:
+    com.finflow: INFO
+    org.springframework.security: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:postgresql://postgres:5432/auth_db
+  data:
+    redis:
+      host: redis
+      port: 6379
